@@ -66,6 +66,30 @@ I used retrieval-augmented generation (RAG) to find the parts of the PDF that ar
 
 For the sample paper, the splitter produced 52 chunks from 15 pages. The source previews make it easier to tell whether the search found the right part of the paper before judging the answer.
 
+## Evaluation results
+
+The benchmark uses the sample research paper with 20 factual questions and 5 questions whose answers are absent from the PDF. Qwen was tested in Groq Playground at temperature 0, with ChatPDF's retrieved context and prompt, and separately with a prompt asking it to answer from memory. The answers were checked against the paper.
+
+| Metric | Without RAG | With RAG |
+| --- | ---: | ---: |
+| Factual answer accuracy | 75% (15/20) | 95% (19/20) |
+| Overall accuracy (including correct refusals) | 80% (20/25) | 96% (24/25) |
+| Factual contradiction rate | 10% (2/20) | 0% (0/20) |
+
+The top four retrieved chunks contained supporting evidence for 19 of the 20 factual questions. Average local retrieval time was 14.67 ms in the original run (excluding answer generation). Both setups correctly refused all five questions outside the paper.
+
+These results apply to this single-paper benchmark. They do not establish general accuracy or a general hallucination rate.
+
+Run the following command to check the published scores from the reviewed answers. No API key is needed for this step.
+
+```bash
+python evaluate.py
+```
+
+- [Evaluation guide and testing method](EVALUATION.md)
+- [Questions, answers and reviewed results](ChatPDF_Live_Results.csv)
+- [Evaluation script](evaluate.py)
+
 ## Current limitations
 
 - **Use one non-sensitive PDF per server run.** The in-memory Chroma collection can retain passages across uploads and browser sessions. Stop Streamlit with `Ctrl+C` and restart it before switching documents. Avoid sharing a running instance with other users.
