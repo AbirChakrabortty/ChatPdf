@@ -28,7 +28,7 @@ Create a virtual environment and install the dependencies.
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirement.txt
+python -m pip install -r requirements.txt
 ```
 
 **macOS or Linux**
@@ -36,10 +36,10 @@ python -m pip install -r requirement.txt
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirement.txt
+python -m pip install -r requirements.txt
 ```
 
-Create a file named `.env` in the same folder as [app.py](app.py). Add this line with your own key.
+Copy [.env.example](.env.example) to `.env` in the same folder as [app.py](app.py). Fill in your own key locally. You can optionally set `GROQ_MODEL` if the default model is unavailable.
 
 ```dotenv
 GROQ_API_KEY=your_groq_api_key_here
@@ -54,6 +54,10 @@ python -m streamlit run app.py
 ```
 
 Open the **Local URL** printed in the terminal, usually `http://localhost:8501`. The first run downloads the embedding model. You'll also need an internet connection for Groq to answer questions.
+
+## Privacy and safe use
+
+PDF embeddings are created locally. Questions and retrieved passages are sent to Groq, so do not upload sensitive or confidential documents. Each upload gets its own in-memory Chroma collection. Removing or replacing a file or pressing Clear document attempts to delete that collection and clears the chat. Disconnecting a browser does not guarantee immediate cleanup; restart the server to clear its in-memory data. This is a local educational application, not a hardened multi-tenant service.
 
 ## How it works
 
@@ -78,7 +82,7 @@ The benchmark uses the sample research paper with 20 factual questions and 5 que
 
 The top four retrieved chunks contained supporting evidence for 19 of the 20 factual questions. Average local retrieval time was 14.67 ms in the original run (excluding answer generation). Both setups correctly refused all five questions outside the paper.
 
-These results apply to this single-paper benchmark. They do not establish general accuracy or a general hallucination rate.
+These results apply to this single-paper benchmark and the original frozen evaluation prompt. The app prompt has since been updated to treat retrieved text as untrusted; these results are not a new evaluation of that revision. They do not establish general accuracy or a general hallucination rate.
 
 Run the following command to check the published scores from the reviewed answers. No API key is needed for this step.
 
@@ -92,7 +96,9 @@ python evaluate.py
 
 ## Current limitations
 
-- **Use one non-sensitive PDF per server run.** The in-memory Chroma collection can retain passages across uploads and browser sessions. Stop Streamlit with `Ctrl+C` and restart it before switching documents. Avoid sharing a running instance with other users.
+- **Use non-sensitive PDFs only.** The app is intended for local use. Each new upload is isolated; a disconnected session may leave its index in memory until the server exits.
+- **Input limits.** Files are limited to 25 MB, 300 pages and two million extracted text characters. These checks do not guarantee protection against every malformed or resource-intensive PDF.
+- **Model reliability.** Retrieval and prompt instructions can reduce unsupported answers but cannot guarantee accuracy or prevent all prompt injection. Verify claims against the displayed source chunks.
 - **Ask complete questions.** The chat shows previous messages, but only the current question and retrieved text go to the model.
 - **Use PDFs with selectable text.** The app doesn't perform OCR on scanned pages.
 
@@ -109,3 +115,20 @@ python evaluate.py
 | [05](module_05_rag_chain.py) | Runs the retrieval chain with two sample questions |
 
 Scripts 04 and 05 save their index in `chroma_db/`. The Streamlit app uses an in-memory collection.
+
+## Tests and development
+
+Run the offline regression tests from the repository root; no model download or API key is needed.
+
+```bash
+python -m unittest discover -s tests -v
+python evaluate.py
+```
+
+With dependencies installed, the suite also exercises real Chroma collections with deterministic local test embeddings. GitHub Actions runs offline and Chroma integration checks. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [ROADMAP.md](ROADMAP.md).
+
+## License and availability
+
+This repository is publicly viewable, but no code license has been selected yet. Public visibility is not a grant of open-source reuse rights. Contact the maintainer for permission before redistributing code. The included research paper is third-party material and its rights are separate from the project code.
+
+No hosted public demo is currently documented. Use the local installation steps above.

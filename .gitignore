@@ -4,3 +4,10 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+run*/
+.pytest_cache/
