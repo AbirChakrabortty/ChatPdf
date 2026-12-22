@@ -1,0 +1,2 @@
+# Keep the existing dependency file backward-compatible.
+-r requirement.txt
